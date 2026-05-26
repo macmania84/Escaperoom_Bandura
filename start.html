@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body::before {
+            background-image: url('schule_außenansicht.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 8vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: 120px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Die Schultüren sind verriegelt. Ein mysteriöses Rätsel verbirgt sich in den Mauern dieser alten Schule.
+                    Ihr müsst die versteckten Hinweise finden, Rätsel lösen und das Geheimnis enthüllen.
+                </p>
+
+                <p>
+                    Euer scharfsinniger Verstand und eure Beobachtungsgabe werden auf die Probe gestellt. Jeder Gegenstand,
+                    jedes Symbol und jede Notiz könnte der Schlüssel zu eurer Flucht sein. Jede Minute zählt.
+                </p>
+
+                <p>
+                    Arbeitet zusammen als Team. Teilt eure Erkenntnisse und knackt alle Rätsel.
+                    Nur gemeinsam könnt ihr dieses Rätsel lösen und das Schulgebäude verlassen.
+                </p>
+
+                <div class="code-input-group">
+                    <label for="playerNameInput">Gib euren Gruppenname ein:</label>
+                    <input type="text" id="playerNameInput" class="player-name-input" placeholder="Euer Gruppenname..." />
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="anleitung.html" class="btn btn-start" id="startBtn">Anleitung</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        // Sperre den Fade-Out Handler von game.js, damit wir volle Kontrolle haben
+        window.disableFadeOut = true;
+
+        document.getElementById('startBtn').addEventListener('click', function(e) {
+            const nameInput = document.getElementById('playerNameInput').value.trim();
+            console.log('Anleitung-Button geklickt. Name:', nameInput);
+
+            if (!nameInput) {
+                console.log('FEHLER: Kein Name eingegeben - Navigation blockiert');
+                alert('Bitte gib deinen Namen ein!');
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+            }
+
+            console.log('Name eingegeben: ' + nameInput);
+
+            // Alten Spielstand löschen, dann frisch starten
+            Game.resetGame();
+            Game.setPlayerName(nameInput);
+            
+            // Fade-Out Effekt manuell auslösen
+            e.preventDefault();
+            console.log('Fade-Out wird ausgelöst...');
+            document.body.classList.add('fade-out');
+            const textSection = document.querySelector('.text-section');
+            if (textSection) {
+                textSection.classList.add('fade-out');
+            }
+            setTimeout(() => {
+                console.log('Weiteleitung zu: ' + this.href);
+                window.location.href = this.href;
+            }, 800);
+        });
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            var inp = document.querySelector('.code-input-group');
+            var btn = document.querySelector('.button-container');
+            [inp, btn].forEach(function (el) {
+                if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+            });
+            var els = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(els, function () { show(inp); show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

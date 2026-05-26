@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 4 - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            left: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            width: 48%;
+            margin-left: 100px;
+            margin-right: auto;
+        }
+
+        .button-container {
+            justify-content: flex-start;
+        }
+
+        /* Lückentext */
+        .cloze-wrapper {
+            margin-bottom: 24px;
+        }
+
+        .cloze-text {
+            font-size: 1.15em;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.9);
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 60px;
+            padding: 2px 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-style: normal;
+            letter-spacing: 1px;
+            vertical-align: bottom;
+            white-space: nowrap;
+        }
+
+        .blank-slot:hover {
+            border-color: rgba(255, 255, 255, 0.8);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .blank-slot.active {
+            border-color: white;
+            border-bottom-width: 3px;
+            color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 3px 0 rgba(255,255,255,0.15);
+        }
+
+        .blank-slot.filled {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 10px;
+        }
+
+        .word-bank-label {
+            font-size: 0.8em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 12px;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .word-chip {
+            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.85);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 0.95em;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.18s;
+            user-select: none;
+        }
+
+        .word-chip:hover:not(.used) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .word-chip.selected {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        .word-chip.used {
+            opacity: 0.2;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .verify-cloze-btn {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: white;
+            padding: 12px 30px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .verify-cloze-btn:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .verify-cloze-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        #puzzle-wrapper { opacity: 0; }
+
+        @media (max-width: 900px) {
+            .text-section { width: 90%; margin-left: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Auf dem Rednerpult liegt das handgeschriebene Blatt — dicht beschrieben,
+                    voller Korrekturen, vier Lücken klaffen wie Wunden im Text.
+                </p>
+
+                <p>
+                    Neben dem Blatt: sechs Papierschnipsel mit möglichen Füllwörtern. Zwei davon
+                    sind bewusste Fallen. Wählt weise — und füllt die Lücken des Textes.
+                </p>
+
+                <div id="puzzle-wrapper">
+                    <div class="cloze-wrapper">
+                        <div class="cloze-text" id="cloze-text">
+                            Bandura unterscheidet vier Arten der Bekräftigung. Lobt eine Lehrerin
+                            einen Schüler direkt für sein Verhalten, handelt es sich um
+                            <span class="blank-slot" id="blank-1" data-filled="" onclick="clickBlank(this)">···</span>
+                            Bekräftigung. Beobachtet derselbe Schüler hingegen, wie ein Mitschüler
+                            für gutes Verhalten belohnt wird, spricht man von
+                            <span class="blank-slot" id="blank-2" data-filled="" onclick="clickBlank(this)">···</span>
+                            Bekräftigung. Belohnt sich die Schülerin nach einer erfolgreichen Prüfung
+                            bewusst selbst, nennt man dies
+                            <span class="blank-slot" id="blank-3" data-filled="" onclick="clickBlank(this)">···</span>.
+                            Beobachtet sie hingegen, wie eine Mitschülerin sich selbst
+                            für eine gute Leistung lobt, liegt
+                            <span class="blank-slot" id="blank-4" data-filled="" onclick="clickBlank(this)">···</span>
+                            vor.
+                        </div>
+
+                        <div class="word-bank-label">Verfügbare Begriffe</div>
+                        <div class="word-bank" id="word-bank">
+                            <div class="word-chip" data-word="stellvertretender Selbstbekräftigung" onclick="selectChip(this)">stellvertretender Selbstbekräftigung</div>
+                            <div class="word-chip" data-word="hemmender" onclick="selectChip(this)">hemmender</div>
+                            <div class="word-chip" data-word="externer" onclick="selectChip(this)">externer</div>
+                            <div class="word-chip" data-word="direkter Selbstbekräftigung" onclick="selectChip(this)">direkter Selbstbekräftigung</div>
+                            <div class="word-chip" data-word="modellierender" onclick="selectChip(this)">modellierender</div>
+                            <div class="word-chip" data-word="stellvertretender" onclick="selectChip(this)">stellvertretender</div>
+                        </div>
+                    </div>
+
+                    <button class="btn verify-cloze-btn" id="verify-btn" onclick="verifyCloze()" disabled>
+                        Text bestätigen
+                    </button>
+
+                    <div id="cloze-message" class="code-message"></div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="raum4.html" class="btn btn-start">Zurück</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const CORRECT_BLANKS = {
+            'blank-1': 'externer',
+            'blank-2': 'stellvertretender',
+            'blank-3': 'direkter Selbstbekräftigung',
+            'blank-4': 'stellvertretender Selbstbekräftigung'
+        };
+
+        let selectedChipEl = null;
+        let activeBlank = null;
+
+        function selectChip(chip) {
+            if (chip.classList.contains('used')) return;
+
+            if (selectedChipEl === chip) {
+                chip.classList.remove('selected');
+                selectedChipEl = null;
+                return;
+            }
+
+            if (selectedChipEl) selectedChipEl.classList.remove('selected');
+            selectedChipEl = chip;
+            chip.classList.add('selected');
+
+            // If a blank is already active, place immediately
+            if (activeBlank) {
+                placeWord(activeBlank, chip);
+            }
+        }
+
+        function clickBlank(blank) {
+            if (selectedChipEl) {
+                placeWord(blank, selectedChipEl);
+                return;
+            }
+
+            // If blank already filled → return word to bank
+            if (blank.dataset.filled) {
+                returnWord(blank.dataset.filled);
+                blank.textContent = '···';
+                blank.dataset.filled = '';
+                blank.classList.remove('filled', 'active');
+                activeBlank = null;
+                updateVerifyBtn();
+                return;
+            }
+
+            // Activate blank for incoming word
+            if (activeBlank) activeBlank.classList.remove('active');
+            activeBlank = blank;
+            blank.classList.add('active');
+        }
+
+        function placeWord(blank, chip) {
+            const word = chip.dataset.word;
+
+            // Return any previously placed word
+            if (blank.dataset.filled) {
+                returnWord(blank.dataset.filled);
+            }
+
+            blank.textContent = word;
+            blank.dataset.filled = word;
+            blank.classList.add('filled');
+            blank.classList.remove('active');
+
+            chip.classList.add('used');
+            chip.classList.remove('selected');
+            selectedChipEl = null;
+            activeBlank = null;
+
+            updateVerifyBtn();
+        }
+
+        function returnWord(word) {
+            document.querySelectorAll('.word-chip').forEach(function (c) {
+                if (c.dataset.word === word) {
+                    c.classList.remove('used', 'selected');
+                }
+            });
+        }
+
+        function updateVerifyBtn() {
+            const blanks = document.querySelectorAll('.blank-slot');
+            let filled = 0;
+            blanks.forEach(function (b) { if (b.dataset.filled) filled++; });
+            document.getElementById('verify-btn').disabled = filled < blanks.length;
+        }
+
+        function triggerDeathSequence() {
+            const deathMessages = [
+                'Die Wörter lösen sich auf — und euch gleich mit!',
+                'Der Vortragssaal schließt sich für immer!',
+                'Die Lücken im Text reißen euch in die Tiefe!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Das Pult bricht über euch zusammen...'
+            ];
+            const msg = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            document.body.classList.add('death-sequence');
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = `<div class="death-message">${msg}<br><br>Ihr seid gestorben...</div>`;
+                document.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    Game.resetGame();
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => { window.location.replace('index.html'); }, 800);
+                }, 3000);
+            }, 600);
+        }
+
+        function verifyCloze() {
+            let allCorrect = true;
+
+            Object.entries(CORRECT_BLANKS).forEach(function ([blankId, correctWord]) {
+                const blank = document.getElementById(blankId);
+                if (!blank || blank.dataset.filled !== correctWord) {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                document.body.classList.add('fade-out');
+                const textSection = document.querySelector('.text-section');
+                if (textSection) textSection.classList.add('fade-out');
+                setTimeout(() => {
+                    window.location.href = 'raetsel4_result.html?success=true';
+                }, 800);
+            } else {
+                const msg = document.getElementById('cloze-message');
+                msg.textContent = 'Die Lücken passen nicht zusammen... der Vortragssaal reagiert.';
+                msg.classList.add('show', 'error');
+                document.getElementById('verify-btn').disabled = true;
+                setTimeout(() => { triggerDeathSequence(); }, 1000);
+            }
+        }
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            var puzzle = document.getElementById('puzzle-wrapper');
+            var btn    = document.querySelector('.button-container');
+            [puzzle, btn].forEach(function (el) {
+                if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+            });
+
+            var ps = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(ps, function () { show(puzzle); show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

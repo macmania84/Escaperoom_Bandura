@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 5 - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            width: 46%;
+            margin-left: auto;
+            margin-right: 100px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        /* Progressives Quiz */
+        .quiz-counter {
+            font-size: 0.85em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 18px;
+        }
+
+        .quiz-progress-bar {
+            height: 2px;
+            background: rgba(255, 255, 255, 0.12);
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .question-block {
+            display: none;
+            animation: qFadeIn 0.5s ease forwards;
+        }
+
+        .question-block.active {
+            display: block;
+        }
+
+        @keyframes qFadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-style: italic;
+            color: white;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .answer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            padding: 13px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.85);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1em;
+            font-style: italic;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.18s;
+            user-select: none;
+        }
+
+        .answer-btn:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.7);
+            color: white;
+        }
+
+        .answer-btn.correct {
+            border-color: rgba(180, 220, 180, 0.8);
+            background: rgba(180, 220, 180, 0.08);
+            color: rgba(200, 240, 200, 0.95);
+        }
+
+        .answer-btn.wrong {
+            border-color: rgba(220, 140, 140, 0.8);
+            background: rgba(220, 140, 140, 0.08);
+            color: rgba(240, 180, 180, 0.95);
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+
+        .question-feedback {
+            font-size: 0.95em;
+            font-style: italic;
+            color: rgba(200, 240, 200, 0.85);
+            min-height: 1.4em;
+            margin-bottom: 12px;
+        }
+
+        #quiz-wrapper { opacity: 0; }
+
+        @media (max-width: 900px) {
+            .text-section { width: 90%; margin-right: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Ihr öffnet die Akte. Vier Fallstudien, eng beschrieben — jede schildert
+                    eine Situation aus dem Schulalltag, in der die Selbstwirksamkeit einer
+                    Person beeinflusst wird.
+                </p>
+
+                <p>
+                    Die mechanische Stimme wiederholt sich: „Vier Fragen. Keine zweite Chance.
+                    Eine falsche Antwort — und das Rektorat bleibt für immer verschlossen."
+                </p>
+            </div>
+
+            <div id="quiz-wrapper">
+                <div class="quiz-counter" id="quiz-counter">Frage 1 von 4</div>
+                <div class="quiz-progress-bar">
+                    <div class="quiz-progress-fill" id="progress-fill"></div>
+                </div>
+
+                <!-- Frage 1 -->
+                <div class="question-block active" id="q-0">
+                    <div class="question-text">
+                        Luisa hat Angst vor ihrem Referat. Ihre Lehrerin sagt ihr ruhig:
+                        „Du bist gut vorbereitet — du schaffst das." Luisas Selbstvertrauen steigt spürbar.
+                        Welche Quelle der Selbstwirksamkeit spricht die Lehrerin damit an?
+                    </div>
+                    <div class="answer-options">
+                        <button class="answer-btn" onclick="selectAnswer(0, 0)">Enaktive Erfolgserlebnisse</button>
+                        <button class="answer-btn" onclick="selectAnswer(0, 1)">Verbale Überzeugung</button>
+                        <button class="answer-btn" onclick="selectAnswer(0, 2)">Stellvertretende Erfahrungen</button>
+                    </div>
+                    <div class="question-feedback" id="fb-0"></div>
+                </div>
+
+                <!-- Frage 2 -->
+                <div class="question-block" id="q-1">
+                    <div class="question-text">
+                        Tom hatte früher oft Angst zu scheitern. Nach drei erfolgreichen Schulpräsentationen
+                        in Folge denkt er: „Ich kann das — ich habe es bewiesen."
+                        Woher kommt dieses gestärkte Vertrauen?
+                    </div>
+                    <div class="answer-options">
+                        <button class="answer-btn" onclick="selectAnswer(1, 0)">Physiologische und emotionale Zustände</button>
+                        <button class="answer-btn" onclick="selectAnswer(1, 1)">Verbale Überzeugung</button>
+                        <button class="answer-btn" onclick="selectAnswer(1, 2)">Enaktive Erfolgserlebnisse</button>
+                    </div>
+                    <div class="question-feedback" id="fb-1"></div>
+                </div>
+
+                <!-- Frage 3 -->
+                <div class="question-block" id="q-2">
+                    <div class="question-text">
+                        Jana traut sich nicht, in der Klasse eine Meinung zu äußern. Dann sieht sie,
+                        wie ihre schüchterne Freundin es tut — und alle reagieren positiv.
+                        Plötzlich wächst Janas Mut. Welche Quelle ist hier wirksam?
+                    </div>
+                    <div class="answer-options">
+                        <button class="answer-btn" onclick="selectAnswer(2, 0)">Stellvertretende Erfahrungen</button>
+                        <button class="answer-btn" onclick="selectAnswer(2, 1)">Enaktive Erfolgserlebnisse</button>
+                        <button class="answer-btn" onclick="selectAnswer(2, 2)">Direkte Selbstbekräftigung</button>
+                    </div>
+                    <div class="question-feedback" id="fb-2"></div>
+                </div>
+
+                <!-- Frage 4 -->
+                <div class="question-block" id="q-3">
+                    <div class="question-text">
+                        Vor der Abschlussprüfung bemerkt Max, dass sein Herz rast und seine Hände
+                        zittern. Er deutet das als Zeichen seiner Unfähigkeit — sein Selbstvertrauen
+                        bricht ein. Welche Quelle der Selbstwirksamkeit ist hier ausschlaggebend?
+                    </div>
+                    <div class="answer-options">
+                        <button class="answer-btn" onclick="selectAnswer(3, 0)">Verbale Überzeugung</button>
+                        <button class="answer-btn" onclick="selectAnswer(3, 1)">Stellvertretende Erfahrungen</button>
+                        <button class="answer-btn" onclick="selectAnswer(3, 2)">Physiologische und emotionale Zustände</button>
+                    </div>
+                    <div class="question-feedback" id="fb-3"></div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="raum5.html" class="btn btn-start">Zurück</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        // correct answer indices (0-based) for each question
+        const CORRECT = [1, 2, 0, 2];
+        const FEEDBACK = [
+            'Richtig — verbale Überzeugung durch eine Vertrauensperson stärkt die Selbstwirksamkeit.',
+            'Richtig — eigene Erfolgserlebnisse sind die stärkste Quelle der Selbstwirksamkeit.',
+            'Richtig — stellvertretende Erfahrungen entstehen durch Beobachtung ähnlicher Personen.',
+            'Richtig — physiologische Signale beeinflussen, wie wir unsere eigene Kompetenz einschätzen.'
+        ];
+
+        let currentQ = 0;
+        let answered = false;
+
+        function selectAnswer(qIndex, answerIndex) {
+            if (answered || qIndex !== currentQ) return;
+            answered = true;
+
+            const block = document.getElementById('q-' + qIndex);
+            const buttons = block.querySelectorAll('.answer-btn');
+            const feedback = document.getElementById('fb-' + qIndex);
+
+            buttons.forEach(function (b) { b.disabled = true; });
+
+            if (answerIndex === CORRECT[qIndex]) {
+                buttons[answerIndex].classList.add('correct');
+                feedback.textContent = FEEDBACK[qIndex];
+
+                // Advance after short delay
+                setTimeout(function () {
+                    currentQ++;
+                    updateProgress();
+                    if (currentQ >= CORRECT.length) {
+                        // All correct → success
+                        document.body.classList.add('fade-out');
+                        const textSection = document.querySelector('.text-section');
+                        if (textSection) textSection.classList.add('fade-out');
+                        setTimeout(function () {
+                            window.location.href = 'raetsel5_result.html?success=true';
+                        }, 800);
+                    } else {
+                        // Show next question
+                        block.classList.remove('active');
+                        const next = document.getElementById('q-' + currentQ);
+                        next.classList.add('active');
+                        document.getElementById('quiz-counter').textContent =
+                            'Frage ' + (currentQ + 1) + ' von ' + CORRECT.length;
+                        answered = false;
+                    }
+                }, 900);
+            } else {
+                buttons[answerIndex].classList.add('wrong');
+                feedback.style.color = 'rgba(240, 180, 180, 0.9)';
+                feedback.textContent = 'Das war falsch... die Schule reagiert.';
+                setTimeout(function () { triggerDeathSequence(); }, 1000);
+            }
+        }
+
+        function updateProgress() {
+            const pct = (currentQ / CORRECT.length) * 100;
+            document.getElementById('progress-fill').style.width = pct + '%';
+        }
+
+        function triggerDeathSequence() {
+            const deathMessages = [
+                'Die Stimme aus dem Lautsprecher wird lauter und lauter...',
+                'Das Rektorat schließt sich — für immer!',
+                'Die Bücherregale kippen auf euch zu!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Das Wissen war nicht tief genug...'
+            ];
+            const msg = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            document.body.classList.add('death-sequence');
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            setTimeout(function () {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = '<div class="death-message">' + msg + '<br><br>Ihr seid gestorben...</div>';
+                document.body.appendChild(overlay);
+
+                setTimeout(function () {
+                    Game.resetGame();
+                    document.body.classList.add('fade-out');
+                    setTimeout(function () { window.location.replace('index.html'); }, 800);
+                }, 3000);
+            }, 600);
+        }
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            var quiz = document.getElementById('quiz-wrapper');
+            var btn  = document.querySelector('.button-container');
+            [quiz, btn].forEach(function (el) {
+                if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+            });
+
+            var ps = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(ps, function () { show(quiz); show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

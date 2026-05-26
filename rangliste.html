@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rangliste - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: 120px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        .result-message {
+            text-align: center;
+        }
+
+        .loading-text {
+            font-size: 1.2em;
+            font-style: italic;
+            text-align: center;
+            color: rgba(200, 200, 200, 0.8);
+            margin: 20px 0;
+        }
+
+        .leaderboard-table {
+            margin-top: 30px;
+        }
+
+        .leaderboard-table thead th {
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        .leaderboard-table tbody tr:first-child td {
+            color: #f5c842;
+        }
+
+        .leaderboard-table tbody tr:nth-child(2) td {
+            color: #c0c0c0;
+        }
+
+        .leaderboard-table tbody tr:nth-child(3) td {
+            color: #cd7f32;
+        }
+
+        .leaderboard-error {
+            font-size: 1em;
+            color: rgba(200, 150, 150, 0.9);
+            font-style: italic;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <div class="result-message">Ruhmeshalle der Escaperoom-Meister</div>
+
+                <p>
+                    Hier sind die Namen derer verewigt, die das Mysterium der Schule gelöst haben.
+                    Eine Ehrentafel für alle, die den Weg aus diesem Labyrinth gefunden haben.
+                </p>
+
+                <div id="loadingDiv" class="loading-text">Rangliste wird geladen...</div>
+
+                <table id="leaderboardTable" class="leaderboard-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Rang</th>
+                            <th style="width: 40%;">Gruppe</th>
+                            <th style="width: 25%;">Zeit</th>
+                            <th style="width: 25%;">Datum</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                    </tbody>
+                </table>
+
+                <div id="errorDiv" class="leaderboard-error" style="display: none;"></div>
+            </div>
+
+            <div class="button-container">
+                <a href="index.html" class="btn btn-start">Zurück zum Start</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        function formatSeconds(totalSec) {
+            const sec = parseInt(totalSec);
+            if (isNaN(sec)) return '-';
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function formatDate(raw) {
+            if (!raw) return '-';
+            const s = String(raw);
+            if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(s)) return s;
+            try {
+                return new Date(s).toLocaleDateString('de-DE');
+            } catch (e) {
+                return s;
+            }
+        }
+
+        function loadLeaderboard() {
+            const url = Game.GOOGLE_SHEETS_URL;
+            if (url.includes('YOUR_SCRIPT_ID')) {
+                showError('Google Sheets wurde noch nicht eingerichtet. Bitte die Anleitung befolgen und die URL in game.js eintragen.');
+                return;
+            }
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                })
+                .then(data => displayLeaderboard(data))
+                .catch(error => {
+                    console.error('Fehler beim Laden der Rangliste:', error);
+                    showError('Die Rangliste konnte nicht geladen werden. Überprüfe die URL in game.js.');
+                });
+        }
+
+        function displayLeaderboard(data) {
+            const tbody = document.getElementById('leaderboardBody');
+            const loadingDiv = document.getElementById('loadingDiv');
+            const errorDiv = document.getElementById('errorDiv');
+            const table = document.getElementById('leaderboardTable');
+
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                showError('Noch keine Einträge in der Rangliste.');
+                return;
+            }
+
+            // Erste Zeile sind die Spaltenköpfe aus Google Sheets — überspringen
+            const entries = data.slice(1).filter(row => row[0]);
+
+            if (entries.length === 0) {
+                showError('Noch keine Einträge in der Rangliste.');
+                return;
+            }
+
+            // Nach Zeit (Sekunden) aufsteigend sortieren — schnellste zuerst
+            entries.sort((a, b) => (parseInt(a[1]) || 999999) - (parseInt(b[1]) || 999999));
+
+            const medals = ['🥇', '🥈', '🥉'];
+
+            entries.forEach((entry, index) => {
+                const rank = index < 3 ? medals[index] : (index + 1) + '.';
+                const name = entry[0] || 'Unbekannt';
+                const time = formatSeconds(entry[1]);
+                const date = formatDate(entry[2]);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${rank}</td><td>${name}</td><td>${time}</td><td>${date}</td>`;
+                tbody.appendChild(row);
+            });
+
+            loadingDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            table.style.display = 'table';
+        }
+
+        function showError(message) {
+            document.getElementById('loadingDiv').style.display = 'none';
+            document.getElementById('leaderboardTable').style.display = 'none';
+            const errorDiv = document.getElementById('errorDiv');
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = message;
+        }
+
+        window.addEventListener('DOMContentLoaded', loadLeaderboard);
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            var btn = document.querySelector('.button-container');
+            if (btn) { btn.style.opacity = '0'; btn.style.pointerEvents = 'none'; }
+            var els = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(els, function () { show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital@0;1&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Crimson Text', Georgia, serif;
+    min-height: 100vh;
+    overflow-y: auto;
+    background-color: #1a1a1a;
+    margin: 0;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #000000;
+    z-index: -1;
+    animation: fadeIn 1s ease-in;
+}
+
+body.fade-out::before {
+    animation: fadeOut 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+body.fade-out {
+    animation: fadeOut 0.8s ease-out forwards;
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+    20%, 40%, 60%, 80% { transform: translateX(10px); }
+}
+
+@keyframes dropFall {
+    0% { transform: translateY(-100px); opacity: 1; }
+    50% { opacity: 1; }
+    100% { transform: translateY(0); opacity: 0; }
+}
+
+body.death-sequence {
+    animation: shake 0.8s ease-in-out;
+}
+
+body.death-sequence::before {
+    animation: fadeOut 2s ease-out forwards !important;
+}
+
+.death-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 10000;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.5s ease-in;
+}
+
+.death-overlay.show {
+    display: flex;
+}
+
+.death-message {
+    color: white;
+    text-align: center;
+    font-size: 2em;
+    font-family: 'Crimson Text', Georgia, serif;
+    font-style: italic;
+    text-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+    max-width: 80%;
+    line-height: 1.8;
+}
+
+.falling-object {
+    position: fixed;
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: dropFall 1.5s ease-in forwards;
+    z-index: 10001;
+}
+
+.container {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+}
+
+.text-section {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding-right: 20px;
+    animation: fadeIn 1s ease-in;
+}
+
+.text-section.fade-out {
+    animation: fadeOut 0.8s ease-out forwards;
+}
+
+.text-content {
+    padding: 0;
+    background: transparent;
+    color: white;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+
+.text-section p {
+    font-size: 1.5em;
+    line-height: 1.9;
+    margin-bottom: 25px;
+    color: white;
+    text-align: left;
+    font-style: italic;
+}
+
+.btn {
+    padding: 15px 40px;
+    font-size: 1.1em;
+    border: 2px solid white;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background-color: transparent;
+    color: white;
+    font-family: 'Crimson Text', Georgia, serif;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.button-container {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.riddle-question {
+    font-size: 1.8em;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: white;
+    font-style: normal;
+}
+
+.riddle-options {
+    margin-bottom: 30px;
+}
+
+.option {
+    display: block;
+    margin-bottom: 15px;
+}
+
+.option input[type="radio"] {
+    display: none;
+}
+
+.option label {
+    display: block;
+    padding: 15px 20px;
+    font-size: 1.2em;
+    border: 2px solid white;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.05);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-style: normal;
+}
+
+.option input[type="radio"]:checked + label {
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+.option label:hover {
+    background-color: white;
+    color: black;
+    border-color: white;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    transform: translateX(5px);
+}
+
+.result-message {
+    font-size: 2em;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: white;
+    font-style: normal;
+}
+
+.code-display {
+    font-size: 1.5em;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px 0;
+    background-color: transparent;
+    border: none;
+    margin: 15px 0;
+    letter-spacing: 2px;
+    color: white;
+    font-family: 'Crimson Text', Georgia, serif;
+    text-shadow: none;
+}
+
+.code-input-group {
+    margin-bottom: 20px;
+}
+
+.code-input-group label {
+    display: block;
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    color: white;
+    font-style: italic;
+}
+
+.code-input-group input {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.3em;
+    border: 2px solid white;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-family: monospace;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
+
+.code-input-group input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.code-input-group input:focus {
+    outline: none;
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.code-message {
+    margin-top: 15px;
+    font-size: 1.1em;
+    font-style: italic;
+    display: none;
+}
+
+.code-message.show {
+    display: block;
+}
+
+.code-message.success {
+    color: rgba(200, 200, 200, 0.9);
+}
+
+.code-message.error {
+    color: rgba(200, 150, 150, 0.9);
+}
+
+.verify-code-btn {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 12px 30px;
+    margin-bottom: 20px;
+    border: 2px solid white;
+}
+
+.verify-code-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+.next-btn {
+    display: none;
+}
+
+.next-btn.active {
+    display: inline-block;
+}
+
+.failure-section {
+    display: none;
+}
+
+.failure-section.show {
+    display: block;
+}
+
+.success-section {
+    display: none;
+}
+
+.success-section.show {
+    display: block;
+}
+
+.player-name-input {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.3em;
+    border: 2px solid white;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-family: 'Crimson Text', Georgia, serif;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.player-name-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.player-name-input:focus {
+    outline: none;
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    color: white;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 12px;
+    text-align: left;
+    font-size: 1.1em;
+}
+
+.leaderboard-table th {
+    background-color: rgba(255, 255, 255, 0.1);
+    font-weight: bold;
+    font-style: italic;
+}
+
+.leaderboard-table tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Absätze für Typewriter-Effekt verstecken – JS macht sie sichtbar, wenn das Tippen beginnt */
+.text-content > p {
+    opacity: 0;
+}
+
+/* Wachsende Code-Anzeige */
+.code-progress-label {
+    font-size: 0.95em;
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 10px;
+}
+
+.code-progress {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.code-segment {
+    padding: 9px 16px;
+    border: 2px solid;
+    font-family: monospace;
+    font-size: 1.15em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-radius: 0;
+}
+
+.code-segment.done {
+    border-color: rgba(255, 255, 255, 0.85);
+    color: white;
+    background: rgba(255, 255, 255, 0.08);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.code-segment.pending {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.2);
+    letter-spacing: 6px;
+}
+
+/* Typewriter-Cursor */
+.tw-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 0.85em;
+    background: rgba(255, 255, 255, 0.8);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: tw-blink 0.7s step-end infinite;
+}
+
+@keyframes tw-blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+/* ==========================================
+   TABLET  ≤ 1024px
+   ========================================== */
+@media (max-width: 1024px) {
+    .container {
+        height: auto !important;
+        min-height: 100vh;
+    }
+
+    .text-section {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        transform: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        width: 82% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding: 30px 28px !important;
+    }
+
+    .text-section p {
+        font-size: 1.25em;
+        line-height: 1.8;
+    }
+
+    .result-message  { font-size: 1.6em; }
+    .riddle-question { font-size: 1.5em; }
+
+    .button-container {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* ==========================================
+   HANDY  ≤ 768px
+   ========================================== */
+@media (max-width: 768px) {
+    .container {
+        height: auto !important;
+        min-height: 100vh;
+        padding: 3vh 0 6vh;
+        box-sizing: border-box;
+    }
+
+    .text-section {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        transform: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 20px 18px 30px !important;
+    }
+
+    .text-section p {
+        font-size: 1.1em;
+        line-height: 1.75;
+        margin-bottom: 18px;
+    }
+
+    .result-message  { font-size: 1.35em; margin-bottom: 20px; }
+    .riddle-question { font-size: 1.25em; margin-bottom: 20px; }
+
+    /* Buttons */
+    .btn {
+        width: 100%;
+        text-align: center;
+        padding: 15px 18px;
+        font-size: 0.95em;
+        letter-spacing: 1px;
+    }
+
+    .button-container {
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    /* Eingabefelder */
+    .code-input-group input,
+    .player-name-input {
+        font-size: 1.1em;
+        padding: 14px 12px;
+        letter-spacing: 1px;
+    }
+
+    .code-input-group label {
+        font-size: 1.05em;
+    }
+
+    .verify-code-btn {
+        width: 100%;
+        padding: 14px 18px;
+    }
+
+    /* Live-Timer */
+    #live-timer {
+        font-size: 0.9em !important;
+        letter-spacing: 3px !important;
+        top: 8px !important;
+        right: 10px !important;
+    }
+
+    /* Code-Fortschritts-Widget */
+    .code-progress {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .code-segment {
+        padding: 7px 8px;
+        font-size: 0.95em;
+        letter-spacing: 2px;
+    }
+
+    /* Ranglisten-Tabelle */
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 10px 6px;
+        font-size: 0.9em;
+    }
+
+    /* Multiple-Choice (raetsel1 & 2) */
+    .option label {
+        padding: 14px 16px;
+        font-size: 1.1em;
+    }
+
+    /* Quiz-Antwortknöpfe (raetsel5) */
+    .answer-btn {
+        padding: 14px 16px;
+        font-size: 1.05em;
+    }
+
+    /* Lückentext-Chips (raetsel4) */
+    .word-chip {
+        padding: 10px 16px;
+        font-size: 1em;
+    }
+
+    .blank-slot {
+        min-width: 70px;
+        padding: 3px 10px;
+    }
+
+    /* Matching-Puzzle (raetsel3): zwei Spalten → eine */
+    .match-container {
+        grid-template-columns: 1fr !important;
+    }
+
+    .match-card {
+        padding: 13px 14px;
+        font-size: 1em;
+        margin-bottom: 8px;
+    }
+
+    /* Sortier-Puzzle (raetsel6): drei Spalten → eine */
+    .category-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .category-zone {
+        min-height: 100px;
+    }
+
+    .sort-card {
+        padding: 11px 14px;
+        font-size: 1em;
+    }
+
+    /* Tod-Overlay */
+    .death-message {
+        font-size: 1.35em;
+        max-width: 90%;
+    }
+
+    /* background-attachment: fixed funktioniert auf iOS Safari nicht */
+    body::before {
+        background-attachment: scroll;
+    }
+}

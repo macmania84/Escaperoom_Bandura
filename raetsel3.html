@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 3 - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            width: 52%;
+            margin-left: auto;
+            margin-right: 80px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        /* Matching Puzzle */
+        .match-hint {
+            font-size: 0.95em;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.55);
+            margin-bottom: 16px;
+        }
+
+        .match-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .match-col-label {
+            font-size: 0.8em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .match-card {
+            padding: 11px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.85);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 0.95em;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.18s;
+            user-select: none;
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+
+        .match-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .match-card.selected {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        .verify-match-btn {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: white;
+            padding: 12px 30px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .verify-match-btn:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .verify-match-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        #puzzle-wrapper { opacity: 0; }
+
+        @media (max-width: 900px) {
+            .text-section { width: 90%; margin-right: auto; }
+            .match-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Ihr nähert euch der Pinnwand. Die vier Karteikarten schildern Szenen aus dem Schulalltag —
+                    jede beschreibt, wie ein beobachtetes Verhalten auf jemanden gewirkt hat.
+                    Auf dem getrennten Brett hängen die Bezeichnungen der vier Effekte des Modelllernens.
+                </p>
+
+                <p>
+                    Irgendwer hat die Verbindungen absichtlich getrennt. Um die Tür zum nächsten Raum zu öffnen,
+                    müsst ihr jede Karteikarte dem richtigen Effekt zuordnen.
+                </p>
+
+                <div id="puzzle-wrapper">
+                    <div class="match-hint">Wählt zuerst einen Effekt (links), dann die passende Beschreibung (rechts). Klickt eine bereits verbundene Karte erneut an, um die Verbindung zu lösen.</div>
+
+                    <div class="match-container">
+                        <!-- Left column: Effect names -->
+                        <div>
+                            <div class="match-col-label">Effekte</div>
+                            <div class="match-card" id="modellierend" data-paired-with="" onclick="handleEffectClick(this)">Modellierender Effekt</div>
+                            <div class="match-card" id="hemmend"      data-paired-with="" onclick="handleEffectClick(this)">Hemmender Effekt</div>
+                            <div class="match-card" id="enthemmend"   data-paired-with="" onclick="handleEffectClick(this)">Enthemmender Effekt</div>
+                            <div class="match-card" id="ausloesend"   data-paired-with="" onclick="handleEffectClick(this)">Auslösender Effekt</div>
+                        </div>
+
+                        <!-- Right column: Descriptions (deliberately shuffled) -->
+                        <div>
+                            <div class="match-col-label">Beobachtungen</div>
+                            <div class="match-card" id="desc-enthemmt" data-paired-with="" onclick="handleDescClick(this)">
+                                Eine Schülerin beginnt wieder, ihr Handy im Unterricht zu nutzen — nachdem sie gesehen hat, dass eine Mitschülerin dafür keine Konsequenzen bekam.
+                            </div>
+                            <div class="match-card" id="desc-neu"      data-paired-with="" onclick="handleDescClick(this)">
+                                Ein Schüler strickt zum ersten Mal in seinem Leben, nachdem er eine ältere Mitschülerin dabei beobachtet hat — er hatte dieses Verhalten nie zuvor gezeigt.
+                            </div>
+                            <div class="match-card" id="desc-signal"   data-paired-with="" onclick="handleDescClick(this)">
+                                Als ein Schüler in der Bibliothek aufsteht und das Regal aufräumt, beginnen mehrere andere um ihn herum instinktiv, ihre eigenen Bücher zu ordnen.
+                            </div>
+                            <div class="match-card" id="desc-gehemmt" data-paired-with="" onclick="handleDescClick(this)">
+                                Ein Schüler hört auf, in der Klasse laut dazwischenzurufen, nachdem er gesehen hat, wie ein Mitschüler dafür lautstark gerügt wurde.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn verify-match-btn" id="verify-btn" onclick="verifyMatches()" disabled>
+                        Verbindungen bestätigen
+                    </button>
+
+                    <div id="match-message" class="code-message"></div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="raum3.html" class="btn btn-start">Zurück</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const CORRECT_PAIRS = {
+            'modellierend': 'desc-neu',
+            'hemmend':      'desc-gehemmt',
+            'enthemmend':   'desc-enthemmt',
+            'ausloesend':   'desc-signal'
+        };
+
+        const PAIR_COLORS = ['#c9a96e', '#7eb8d4', '#a8d4a8', '#d4a8c0'];
+
+        const DESC_COLOR_INDEX = {
+            'desc-neu':      0,
+            'desc-gehemmt':  1,
+            'desc-enthemmt': 2,
+            'desc-signal':   3
+        };
+
+        let selectedLeft = null;
+
+        function applyPairStyle(card, descId) {
+            const idx = DESC_COLOR_INDEX[descId] ?? 0;
+            const color = PAIR_COLORS[idx];
+            card.style.borderColor = color;
+            card.style.color = color;
+            card.style.background = 'rgba(255,255,255,0.04)';
+        }
+
+        function clearStyle(card) {
+            card.style.borderColor = '';
+            card.style.color = '';
+            card.style.background = '';
+        }
+
+        function unmatch(card) {
+            const pairedId = card.dataset.pairedWith;
+            if (pairedId) {
+                const paired = document.getElementById(pairedId);
+                if (paired) {
+                    paired.classList.remove('matched');
+                    paired.dataset.pairedWith = '';
+                    clearStyle(paired);
+                }
+            }
+            card.classList.remove('matched', 'selected');
+            card.dataset.pairedWith = '';
+            clearStyle(card);
+        }
+
+        function handleEffectClick(card) {
+            if (card.classList.contains('matched')) {
+                unmatch(card);
+                if (selectedLeft === card) selectedLeft = null;
+                updateVerifyBtn();
+                return;
+            }
+
+            if (selectedLeft === card) {
+                card.classList.remove('selected');
+                selectedLeft = null;
+                return;
+            }
+
+            if (selectedLeft) selectedLeft.classList.remove('selected');
+            selectedLeft = card;
+            card.classList.add('selected');
+        }
+
+        function handleDescClick(card) {
+            if (!selectedLeft) return;
+
+            // Un-match desc if already matched to another effect
+            if (card.classList.contains('matched')) {
+                unmatch(card);
+            }
+
+            // Un-match effect if already matched to another desc
+            if (selectedLeft.dataset.pairedWith) {
+                const prevDesc = document.getElementById(selectedLeft.dataset.pairedWith);
+                if (prevDesc) {
+                    prevDesc.classList.remove('matched');
+                    prevDesc.dataset.pairedWith = '';
+                    clearStyle(prevDesc);
+                }
+            }
+
+            // Create new pair
+            selectedLeft.classList.remove('selected');
+            selectedLeft.classList.add('matched');
+            selectedLeft.dataset.pairedWith = card.id;
+            applyPairStyle(selectedLeft, card.id);
+
+            card.classList.add('matched');
+            card.dataset.pairedWith = selectedLeft.id;
+            applyPairStyle(card, card.id);
+
+            selectedLeft = null;
+            updateVerifyBtn();
+        }
+
+        function updateVerifyBtn() {
+            const matched = document.querySelectorAll('#puzzle-wrapper .match-card.matched[data-paired-with]');
+            let effectsMatched = 0;
+            matched.forEach(function (c) {
+                if (['modellierend','hemmend','enthemmend','ausloesend'].includes(c.id)) {
+                    effectsMatched++;
+                }
+            });
+            document.getElementById('verify-btn').disabled = effectsMatched < 4;
+        }
+
+        function triggerDeathSequence() {
+            const deathMessages = [
+                'Die Regale stürzen auf euch ein!',
+                'Eine alte Aktentasche explodiert in einem Staubsturm!',
+                'Der Boden unter euch gibt nach!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Das Archiv erwacht zum Leben...'
+            ];
+            const msg = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            document.body.classList.add('death-sequence');
+
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = `<div class="death-message">${msg}<br><br>Ihr seid gestorben...</div>`;
+                document.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    Game.resetGame();
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => { window.location.replace('index.html'); }, 800);
+                }, 3000);
+            }, 600);
+        }
+
+        function verifyMatches() {
+            let allCorrect = true;
+
+            for (const [effectId, correctDescId] of Object.entries(CORRECT_PAIRS)) {
+                const card = document.getElementById(effectId);
+                if (!card || card.dataset.pairedWith !== correctDescId) {
+                    allCorrect = false;
+                    break;
+                }
+            }
+
+            if (allCorrect) {
+                document.body.classList.add('fade-out');
+                const textSection = document.querySelector('.text-section');
+                if (textSection) textSection.classList.add('fade-out');
+                setTimeout(() => {
+                    window.location.href = 'raetsel3_result.html?success=true';
+                }, 800);
+            } else {
+                const msg = document.getElementById('match-message');
+                msg.textContent = 'Die Verbindungen stimmen nicht... das Archiv spürt eure Unwissenheit.';
+                msg.classList.add('show', 'error');
+                document.getElementById('verify-btn').disabled = true;
+                setTimeout(() => { triggerDeathSequence(); }, 1000);
+            }
+        }
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            var puzzle = document.getElementById('puzzle-wrapper');
+            var btn    = document.querySelector('.button-container');
+            [puzzle, btn].forEach(function (el) {
+                if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+            });
+
+            var ps = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(ps, function () { show(puzzle); show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intro - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body::before {
+            background-image: url('Bild 1_Auto.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 8vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            left: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: 50px;
+            margin-right: auto;
+        }
+
+        .button-container {
+            justify-content: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Ihr sitzt im Auto auf der Heimfahrt von der Party in Osnabrück. Das GPS zeigt euch eine Abkürzung.
+                    „Das spart Zeit", sagt jemand. Ihr vertraut dem Navi.
+                </p>
+
+                <p>
+                    Falsch. Die Route führt euch in die falsche Richtung. Dunkle Straßen. Der Wald wird dichter.
+                    Das GPS blinkt verwirrt. Dann — das Auto bleibt stehen. Der Motor springt nicht mehr an.
+                </p>
+
+                <p>
+                    Ihr steigt aus. Und da seht ihr sie: Eine alte, verlassene Schule. Mitten im Nirgendwo.
+                    Die Türen sind verriegelt. Das Auto startet nicht mehr. Keiner antwortet auf Anrufe.
+                    Es bleibt euch nichts anderes übrig, als Schutz zu suchen in dieser Schule.
+                </p>
+            </div>
+
+            <div class="button-container">
+                <a href="start.html" class="btn btn-start">Die Schule betreten</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="audio.js"></script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            var btn = document.querySelector('.button-container');
+            if (btn) { btn.style.opacity = '0'; btn.style.pointerEvents = 'none'; }
+            var els = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(els, function () { show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+</body>
+</html>

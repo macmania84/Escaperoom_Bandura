@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 1 - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body::before {
+            background-image: url('Bild_Bandura.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: 120px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        .riddle-question { opacity: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Ihr betretet den ersten Raum. Muffige Luft schlägt euch entgegen, die Fenster sind mit vergilbtem Zeitungspapier zugeklebt.
+                    Dann seht ihr es: An der gegenüberliegenden Wand hängt ein riesiges Gemälde — ein ernstes Gesicht, ein durchdringender Blick.
+                    Darunter, in geschwungenen Buchstaben: Albert Bandura.
+                </p>
+
+                <p>
+                    Zwischen Rahmen und Wand klemmt ein gefalteter Zettel. Jemand aus der Gruppe zieht ihn vorsichtig heraus.
+                    Die Tinte ist verblasst, die Handschrift zittrig — aber die Worte sind noch zu entziffern.
+                    Ihr lest sie laut vor.
+                </p>
+
+                <div class="riddle-question">In welchem Jahr wurde Albert Bandura geboren?</div>
+
+                <div class="riddle-options">
+                    <div class="option">
+                        <input type="radio" id="option1" name="bandura_year" value="1915" />
+                        <label for="option1">1915</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="option2" name="bandura_year" value="1925" />
+                        <label for="option2">1925</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="option3" name="bandura_year" value="1935" />
+                        <label for="option3">1935</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="option4" name="bandura_year" value="1945" />
+                        <label for="option4">1945</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="schule.html" class="btn btn-start">Zurück</a>
+                <button class="btn submit-btn" onclick="checkAnswer()">Antwort prüfen</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const CORRECT_ANSWER = '1925';
+
+        function triggerDeathSequence() {
+            const deathMessages = [
+                'Eine Falltür öffnet sich unter euren Füßen!',
+                'Ein schwerer Stein fällt herab!',
+                'Die Decke stürzt ein!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Das Gemälde nimmt seine Rache...'
+            ];
+
+            const randomMessage = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            // Shake-Effekt
+            document.body.classList.add('death-sequence');
+
+            // Falling Object
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            // Death Overlay
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = `<div class="death-message">${randomMessage}<br><br>Ihr seid gestorben...</div>`;
+                document.body.appendChild(overlay);
+
+                // Nach 3 Sekunden: Zurück zum Start
+                setTimeout(() => {
+                    Game.resetGame();
+                    document.body.classList.add('fade-out');
+                    const textSection = document.querySelector('.text-section');
+                    if (textSection) {
+                        textSection.classList.add('fade-out');
+                    }
+
+                    setTimeout(() => {
+                        window.location.replace('index.html');
+                    }, 800);
+                }, 3000);
+            }, 600);
+        }
+
+        function checkAnswer() {
+            const selectedOption = document.querySelector('input[name="bandura_year"]:checked');
+
+            if (!selectedOption) {
+                alert('Bitte wähle eine Antwort aus!');
+                return;
+            }
+
+            const selectedValue = selectedOption.value;
+
+            if (selectedValue === CORRECT_ANSWER) {
+                // Richtig → zur Result-Seite
+                window.location.href = 'raetsel1_result.html?success=true';
+            } else {
+                // Falsch → Death-Sequenz sofort
+                triggerDeathSequence();
+            }
+        }
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            Game.startTimer();
+            var q    = document.querySelector('.riddle-question');
+            var opts = document.querySelector('.riddle-options');
+            var btn  = document.querySelector('.button-container');
+            [q, opts, btn].forEach(function (el) {
+                if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+            });
+            var ps  = Array.from(document.querySelectorAll('.text-content > p'));
+            var els = ps.concat(q ? [q] : []);
+            setTimeout(function () {
+                typeAll(els, function () { show(opts); show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

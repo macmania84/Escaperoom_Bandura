@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abschluss - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: 120px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        .time-display {
+            font-size: 1.4em;
+            font-style: italic;
+            margin-bottom: 20px;
+            color: rgba(200, 200, 200, 0.9);
+        }
+
+        .player-info {
+            font-size: 1.2em;
+            font-style: italic;
+            margin-bottom: 20px;
+            color: rgba(200, 200, 200, 0.8);
+        }
+
+        .final-success {
+            display: none;
+        }
+
+        .final-success.show {
+            display: block;
+        }
+
+        .final-input {
+            display: none;
+        }
+
+        .final-input.show {
+            display: block;
+        }
+
+        .submit-final-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 30px;
+            margin-bottom: 20px;
+            border: 2px solid white;
+        }
+
+        .submit-final-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .leaderboard-btn {
+            display: none;
+        }
+
+        .leaderboard-btn.active {
+            display: inline-block;
+        }
+
+        /* Typewriter: vor dem Tippen unsichtbar */
+        #inputSection p { opacity: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <!-- Input Section -->
+                <div id="inputSection" class="final-input show">
+                    <div class="result-message">Ihr seid dem Ziel nah!</div>
+
+                    <p>
+                        Die Rätsel verschlingen sich ineinander wie Fäden in einer geheimnisvollen Tapestry.
+                        Ihr habt jeden Hinweis gefunden, jeden Code entziffert. Nun ist es Zeit, das letzte Geheimnis zu lüften.
+                    </p>
+
+                    <p>
+                        Alle sechs Zahlen, die ihr gesammelt habt, sind ein verschlüsselter Mastercode.
+                        Jede Zahl steht für einen Buchstaben des Alphabets: A = 1, B = 2, C = 3 …
+                        Entschlüsselt die Zahlenfolge — und tippt das Wort ein, das sich ergibt.
+                    </p>
+
+                    <div id="progressWidget"></div>
+
+                    <div class="code-display" id="masterCodeDisplay"></div>
+
+                    <div class="code-input-group">
+                        <label for="masterCodeInput">Entschlüsseltes Wort eingeben:</label>
+                        <input type="text" id="masterCodeInput" placeholder="WORT EINGEBEN" />
+                    </div>
+
+                    <button class="btn submit-final-btn" onclick="verifyMasterCode()">Mastercode überprüfen</button>
+
+                    <div id="finalMessage" class="code-message"></div>
+                </div>
+
+                <!-- Success Section -->
+                <div id="successSection" class="final-success">
+                    <div class="result-message">Ihr habt es geschafft!</div>
+
+                    <p>
+                        Die Tür öffnet sich mit einem lauten Knirschen. Das Licht durchflutet die letzte Kammer.
+                        Ihr habt alle Rätsel gelöst, alle Codes entziffert und das Mysterium der Schule enthüllt.
+                    </p>
+
+                    <p>
+                        Die Zeit, die ihr brauchtet, wird in die ewigen Annalen eingraviert. Eure Namen werden für
+                        immer in der Ruhmeshalle der Escaperoom-Meister verewigt sein.
+                    </p>
+
+                    <div class="time-display" id="timeDisplay"></div>
+                    <div class="player-info" id="playerDisplay"></div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="index.html" class="btn btn-start">Zurück zum Start</a>
+                <a href="rangliste.html" class="btn leaderboard-btn" id="leaderboardBtn">Zur Rangliste</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const MASTER_ANSWER = 'SCHULE';
+
+        function displayMasterCode() {
+            const display = Game.getMasterCodeDisplay();
+            document.getElementById('masterCodeDisplay').textContent = display || '· · · · · ·';
+            Game.renderProgress(document.getElementById('progressWidget'));
+        }
+
+        function verifyMasterCode() {
+            const codes = Game.getAllCodes();
+            const userCode = document.getElementById('masterCodeInput').value.toUpperCase().trim();
+            const messageDiv = document.getElementById('finalMessage');
+
+            if (codes.length < Game.TOTAL_ROOMS) {
+                messageDiv.textContent = 'Ihr habt noch nicht alle Zahlen gesammelt. Löst erst alle Rätsel!';
+                messageDiv.classList.add('show', 'error');
+                return;
+            }
+
+            if (userCode === MASTER_ANSWER) {
+                // Erfolg!
+                messageDiv.textContent = 'Das Geheimnis ist gelüftet!';
+                messageDiv.classList.remove('error');
+                messageDiv.classList.add('show', 'success');
+
+                document.getElementById('inputSection').classList.remove('show');
+                document.getElementById('successSection').classList.add('show');
+
+                // Zeit anzeigen
+                const elapsed = Game.formatTime(Game.getElapsedSeconds());
+                const playerName = Game.getPlayerName();
+                document.getElementById('timeDisplay').textContent = `Eure Zeit: ${elapsed}`;
+                document.getElementById('playerDisplay').textContent = `Gruppe: ${playerName}`;
+
+                // Zu Google Sheets übermitteln
+                Game.submitToGoogleSheets();
+
+                // Leaderboard Button aktivieren
+                document.getElementById('leaderboardBtn').classList.add('active');
+
+                // Input deaktivieren
+                document.getElementById('masterCodeInput').disabled = true;
+                document.querySelector('.submit-final-btn').disabled = true;
+                document.querySelector('.submit-final-btn').style.opacity = '0.5';
+            } else {
+                messageDiv.textContent = 'Das Wort stimmt nicht. Überprüft eure Zahlen und die Zuordnung noch einmal...';
+                messageDiv.classList.remove('success');
+                messageDiv.classList.add('show', 'error');
+                document.getElementById('masterCodeInput').value = '';
+            }
+        }
+
+        document.getElementById('masterCodeInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                verifyMasterCode();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            displayMasterCode();
+        });
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            var toReveal = [
+                document.getElementById('progressWidget'),
+                document.getElementById('masterCodeDisplay'),
+                document.querySelector('.code-input-group'),
+                document.querySelector('.submit-final-btn'),
+                document.querySelector('.button-container')
+            ].filter(Boolean);
+            toReveal.forEach(function (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; });
+
+            var els = Array.from(document.querySelectorAll('#inputSection p'));
+            setTimeout(function () {
+                typeAll(els, function () { toReveal.forEach(show); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

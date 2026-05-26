@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Die Schule - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body::before {
+            background-image: url('schule_umgekippte stuehle.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 8vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            left: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: 50px;
+            margin-right: auto;
+        }
+
+        .button-container {
+            justify-content: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Ihr seid drin. Die schwere Eingangstür fällt hinter euch ins Schloss — das Echo hallt durch leere Gänge.
+                    Es riecht nach altem Holz, Staub und etwas, das ihr nicht benennen könnt.
+                </p>
+
+                <p>
+                    Schwaches Licht fällt durch vergilbte Fenster. Überall Spuren eines abrupten Endes:
+                    umgekippte Stühle, verblasste Stundenplane an den Wänden, ein Schulranzen auf dem Boden — als hätte jemand fluchtartig alles zurückgelassen.
+                </p>
+
+                <p>
+                    Am Ende des Flurs wartet der erste Raum. Hinter dieser Tür beginnt eure einzige Chance,
+                    einen Weg nach draußen zu finden. Die Uhr läuft — jede Sekunde zählt.
+                </p>
+            </div>
+
+            <div class="button-container">
+                <a href="raetsel1.html" class="btn btn-start">Die Tür aufstoßen</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.markStarted();
+            var btn = document.querySelector('.button-container');
+            if (btn) { btn.style.opacity = '0'; btn.style.pointerEvents = 'none'; }
+            var els = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(els, function () { show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 3 Ergebnis - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: 120px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        .success-section p, .failure-section p,
+        .success-section .result-message,
+        .failure-section .result-message { opacity: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <!-- Success Section -->
+                <div id="successSection" class="success-section">
+                    <div class="result-message">Die Karteikarten fügen sich zusammen!</div>
+
+                    <p>
+                        Mit dem letzten Verbindungsfaden an seinem richtigen Platz erzittert die Pinnwand.
+                        Die vier Karteikarten leuchten kurz auf — und dann erscheint in pulsierendem Licht
+                        eine neue verschlüsselte Zahl auf dem vergilbten Brett dahinter.
+                    </p>
+
+                    <p>
+                        Ein weiterer Teil des Codes. Notiert ihn sorgfältig. Das Archiv gibt noch nicht alle
+                        seine Geheimnisse preis.
+                    </p>
+
+                    <div class="code-display" id="codeDisplay">8</div>
+
+                    <div id="progressWidget"></div>
+
+                    <div class="code-input-group">
+                        <label for="codeInput">Gebt die Zahl ein, um den nächsten Raum zu öffnen:</label>
+                        <input type="text" id="codeInput" placeholder="ZAHL EINGEBEN" />
+                    </div>
+
+                    <button class="btn verify-code-btn" onclick="verifyCode()">Code überprüfen</button>
+
+                    <div id="codeMessage" class="code-message"></div>
+                </div>
+
+                <!-- Failure Section -->
+                <div id="failureSection" class="failure-section">
+                    <div class="result-message">Die Verbindungen waren falsch...</div>
+
+                    <p>
+                        Die Karteikarten fallen zu Boden. Das Archiv bleibt verschlossen.
+                        Kehrt zurück und denkt nach — jeder Effekt hat seine eigene Logik.
+                    </p>
+
+                    <p>
+                        Was unterscheidet Hemmen von Enthemmen? Was macht das Auslösen zum bloßen Signal?
+                        Die Antworten liegen in der Theorie.
+                    </p>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="raetsel3.html" class="btn btn-start" id="retryBtn">Erneut versuchen</a>
+                <a href="raum4.html" class="btn next-btn" id="nextBtn">Zum nächsten Raum</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const CORRECT_CODE = '8';
+        const PARTIAL_CODE = '8';
+
+        function getQueryParameter(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        function initializeView() {
+            const success = getQueryParameter('success') === 'true';
+
+            if (success) {
+                document.getElementById('successSection').classList.add('show');
+                document.getElementById('retryBtn').style.display = 'none';
+                Game.savePartialCode(PARTIAL_CODE);
+                Game.renderProgress(document.getElementById('progressWidget'));
+            } else {
+                document.getElementById('failureSection').classList.add('show');
+                document.getElementById('nextBtn').style.display = 'none';
+            }
+        }
+
+        function triggerDeathSequence() {
+            const deathMessages = [
+                'Eine Falltür öffnet sich unter euren Füßen!',
+                'Ein schwerer Stein fällt herab!',
+                'Die Decke stürzt ein!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Das Archiv nimmt seine Rache...'
+            ];
+            const msg = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            document.body.classList.add('death-sequence');
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = `<div class="death-message">${msg}<br><br>Ihr seid gestorben...</div>`;
+                document.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    Game.resetGame();
+                    document.body.classList.add('fade-out');
+                    const textSection = document.querySelector('.text-section');
+                    if (textSection) textSection.classList.add('fade-out');
+                    setTimeout(() => { window.location.replace('index.html'); }, 800);
+                }, 3000);
+            }, 600);
+        }
+
+        function verifyCode() {
+            const userCode = document.getElementById('codeInput').value.toUpperCase().trim();
+            const messageDiv = document.getElementById('codeMessage');
+
+            if (userCode === CORRECT_CODE) {
+                messageDiv.textContent = 'Die Tür zum nächsten Raum öffnet sich. Ein weiteres Geheimnis gelüftet...';
+                messageDiv.classList.remove('error');
+                messageDiv.classList.add('show', 'success');
+                document.getElementById('nextBtn').classList.add('active');
+                document.getElementById('codeInput').disabled = true;
+                document.querySelector('.verify-code-btn').disabled = true;
+                document.querySelector('.verify-code-btn').style.opacity = '0.5';
+            } else {
+                messageDiv.textContent = 'Das war falsch... die Schule offenbart ihre Zähne!';
+                messageDiv.classList.remove('success');
+                messageDiv.classList.add('show', 'error');
+                document.getElementById('codeInput').disabled = true;
+                document.querySelector('.verify-code-btn').disabled = true;
+                setTimeout(() => { triggerDeathSequence(); }, 1000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('codeInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') verifyCode();
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            initializeView();
+        });
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            var ok  = document.getElementById('successSection').classList.contains('show');
+            var sec = ok ? '#successSection' : '#failureSection';
+
+            var toReveal = [document.querySelector('.button-container')];
+            if (ok) {
+                toReveal.push(document.getElementById('codeDisplay'));
+                toReveal.push(document.getElementById('progressWidget'));
+                toReveal.push(document.querySelector('.code-input-group'));
+                toReveal.push(document.querySelector('.verify-code-btn'));
+            }
+            toReveal = toReveal.filter(Boolean);
+            toReveal.forEach(function (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; });
+
+            var rm  = document.querySelector(sec + ' .result-message');
+            var ps  = Array.from(document.querySelectorAll(sec + ' p'));
+            var els = (rm ? [rm] : []).concat(ps);
+
+            setTimeout(function () {
+                typeAll(els, function () { toReveal.forEach(show); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

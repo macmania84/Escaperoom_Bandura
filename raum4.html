@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Der Vortragssaal - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 8vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            left: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: 50px;
+            margin-right: auto;
+        }
+
+        .button-container {
+            justify-content: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Am Ende des Archivs führt eine massive Tür in einen alten Vortragssaal.
+                    Reihen von Holzstühlen, ein Rednerpult mit aufgeschlagenem Buch, verblasste
+                    Projektionsbilder an der Wand — Szenen aus berühmten Lernexperimenten.
+                </p>
+
+                <p>
+                    Auf dem Pult liegt ein dicht beschriebenes Blatt Papier. Der Text behandelt
+                    Banduras vier Arten der Bekräftigung — doch jemand hat gezielt Schlüsselbegriffe
+                    herausgeschnitten und durch leere Lücken ersetzt.
+                </p>
+
+                <p>
+                    Neben dem Blatt liegen sechs Papierschnipsel, auf denen die fehlenden Wörter
+                    stehen. Aber zwei davon sind Fallen. Wer weiß, welche die richtigen sind?
+                </p>
+            </div>
+
+            <div class="button-container">
+                <a href="raetsel4.html" class="btn btn-start">Den Text lesen</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            var btn = document.querySelector('.button-container');
+            if (btn) { btn.style.opacity = '0'; btn.style.pointerEvents = 'none'; }
+            var els = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(els, function () { show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

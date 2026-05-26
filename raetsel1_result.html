@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 1 Ergebnis - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: 120px;
+        }
+
+        .button-container {
+            justify-content: flex-end;
+        }
+
+        /* Typewriter: vor dem Tippen unsichtbar */
+        .success-section p, .failure-section p,
+        .success-section .result-message,
+        .failure-section .result-message { opacity: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <!-- Success Section -->
+                <div id="successSection" class="success-section">
+                    <div class="result-message">Ihr habt das Rätsel gelöst!</div>
+
+                    <p>
+                        Das Mysterium um Albert Bandura offenbart sich. Als ihr die richtige Antwort aussprecht,
+                        beginnt ein altes Buch in eurer Hand zu leuchten. Langsam wird eine verschlüsselte Zahl
+                        auf der unteren Seite sichtbar — ein Zeichen, dass ihr auf dem richtigen Weg seid.
+                    </p>
+
+                    <div class="code-display" id="codeDisplay">19</div>
+
+                    <div id="progressWidget"></div>
+
+                    <p>
+                        Das ist eure erste verschlüsselte Zahl — ein Stück des Geheimnisses, das diese Schule
+                        verbirgt. Notiert sie sorgfältig. Gebt sie ein, um die Tür zur nächsten Kammer zu öffnen.
+                    </p>
+
+                    <div class="code-input-group">
+                        <label for="codeInput">Gebt die Zahl ein, um weiterzukommen:</label>
+                        <input type="text" id="codeInput" placeholder="ZAHL EINGEBEN" />
+                    </div>
+
+                    <button class="btn verify-code-btn" onclick="verifyCode()">Code überprüfen</button>
+
+                    <div id="codeMessage" class="code-message"></div>
+                </div>
+
+                <!-- Failure Section -->
+                <div id="failureSection" class="failure-section">
+                    <div class="result-message">Ihr habt das Rätsel eben nicht gelöst...</div>
+
+                    <p>
+                        Die Buchstaben verblassen. Das Geheimnis bleibt verborgen. Das alte Buch scheint euch
+                        nicht vertrauen zu wollen. Kehrt zurück zum Rätsel und versucht es erneut.
+                    </p>
+
+                    <p>
+                        Die Zeit drängt. Jeder Versuch bringt euch näher zur Wahrheit - oder aber tiefer in die Verwirrung.
+                    </p>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <a href="raetsel1.html" class="btn btn-start" id="retryBtn">Rätsel erneut versuchen</a>
+                <a href="raum2.html" class="btn next-btn" id="nextBtn">Zum nächsten Raum</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const CORRECT_CODE = '19';
+        const PARTIAL_CODE = '19';
+        let deathAttempts = 0;
+
+        function getQueryParameter(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+
+        function initializeView() {
+            const success = getQueryParameter('success') === 'true';
+
+            if (success) {
+                document.getElementById('successSection').classList.add('show');
+                document.getElementById('retryBtn').style.display = 'none';
+                Game.savePartialCode(PARTIAL_CODE);
+                Game.renderProgress(document.getElementById('progressWidget'));
+            } else {
+                document.getElementById('failureSection').classList.add('show');
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('retryBtn').style.display = '';
+            }
+        }
+
+        function triggerDeathSequence() {
+            deathAttempts++;
+            const deathMessages = [
+                'Eine Falltür öffnet sich unter euren Füßen!',
+                'Ein schwerer Stein fällt herab!',
+                'Die Decke stürzt ein!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Das Gemälde nimmt seine Rache...'
+            ];
+
+            const randomMessage = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            // Shake-Effekt
+            document.body.classList.add('death-sequence');
+
+            // Falling Object
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            // Death Overlay mit Nachricht
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = `<div class="death-message">${randomMessage}<br><br>Ihr seid gestorben...</div>`;
+                document.body.appendChild(overlay);
+
+                // Nach 3 Sekunden: Zurück zum Start
+                setTimeout(() => {
+                    // Game resetten
+                    Game.resetGame();
+
+                    // Fade-Out und zurück zu index.html
+                    document.body.classList.add('fade-out');
+                    const textSection = document.querySelector('.text-section');
+                    if (textSection) {
+                        textSection.classList.add('fade-out');
+                    }
+
+                    setTimeout(() => {
+                        window.location.replace('index.html');
+                    }, 800);
+                }, 3000);
+            }, 600);
+        }
+
+        function verifyCode() {
+            const userCode = document.getElementById('codeInput').value.toUpperCase();
+            const messageDiv = document.getElementById('codeMessage');
+
+            if (userCode === CORRECT_CODE) {
+                messageDiv.textContent = 'Die Tür zum nächsten Raum öffnet sich langsam. Das erste Geheimnis ist gelüftet...';
+                messageDiv.classList.remove('error');
+                messageDiv.classList.add('show', 'success');
+                document.getElementById('nextBtn').classList.add('active');
+                document.getElementById('codeInput').disabled = true;
+                document.querySelector('.verify-code-btn').disabled = true;
+                document.querySelector('.verify-code-btn').style.opacity = '0.5';
+            } else {
+                // Falsche Antwort - Death Sequence!
+                messageDiv.textContent = 'Das war falsch... Die Schule offenbart ihre Zähne!';
+                messageDiv.classList.remove('success');
+                messageDiv.classList.add('show', 'error');
+
+                // Disable Input
+                document.getElementById('codeInput').disabled = true;
+                document.querySelector('.verify-code-btn').disabled = true;
+
+                // Nach kurzer Verzögerung: Death Sequence
+                setTimeout(() => {
+                    triggerDeathSequence();
+                }, 1000);
+            }
+        }
+
+        document.getElementById('codeInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                verifyCode();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            initializeView();
+        });
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        /* Läuft nach initializeView, da dieser Script-Block später registriert wird */
+        window.addEventListener('DOMContentLoaded', function () {
+            var ok  = document.getElementById('successSection').classList.contains('show');
+            var sec = ok ? '#successSection' : '#failureSection';
+
+            var codeDisplay  = document.getElementById('codeDisplay');
+            var progressWdgt = document.getElementById('progressWidget');
+            var codeInput    = document.querySelector('.code-input-group');
+            var verifyBtn    = document.querySelector('.verify-code-btn');
+            var btnContainer = document.querySelector('.button-container');
+
+            var hideAll = [btnContainer, codeDisplay, progressWdgt, codeInput, verifyBtn];
+            hideAll.filter(Boolean).forEach(function (el) {
+                el.style.opacity = '0'; el.style.pointerEvents = 'none';
+            });
+
+            var rm = document.querySelector(sec + ' .result-message');
+            var ps = Array.from(document.querySelectorAll(sec + ' p'));
+
+            setTimeout(function () {
+                if (ok) {
+                    // 1. Überschrift + erster Absatz
+                    typeAll((rm ? [rm] : []).concat(ps.slice(0, 1)), function () {
+                        // 2. Code und Progress-Widget einblenden
+                        setTimeout(function () {
+                            show(codeDisplay);
+                            show(progressWdgt);
+                            // 3. Zweiter Absatz
+                            setTimeout(function () {
+                                typeAll(ps.slice(1), function () {
+                                    // 4. Eingabe und Buttons einblenden
+                                    show(codeInput);
+                                    show(verifyBtn);
+                                    show(btnContainer);
+                                });
+                            }, P);
+                        }, P);
+                    });
+                } else {
+                    typeAll((rm ? [rm] : []).concat(ps), function () {
+                        show(btnContainer);
+                    });
+                }
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>

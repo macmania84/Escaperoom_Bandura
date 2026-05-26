@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rätsel 6 - Escaperoom Bandura Schule</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            height: auto;
+            min-height: 100vh;
+            padding: 6vh 0;
+            box-sizing: border-box;
+        }
+
+        .text-section {
+            position: relative;
+            top: auto;
+            left: auto;
+            transform: none;
+            max-height: none;
+            overflow: visible;
+            width: 70%;
+            margin-left: 80px;
+            margin-right: auto;
+        }
+
+        .button-container {
+            justify-content: flex-start;
+        }
+
+        /* 3-Kategorien-Sortierung */
+        .sort-hint {
+            font-size: 0.95em;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 18px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .category-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.28);
+            padding: 14px;
+            min-height: 150px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .category-zone:hover {
+            border-color: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .category-zone h3 {
+            font-size: 0.85em;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.65);
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        /* Category color accents */
+        .category-zone[data-zone="quellen"]      { border-color: rgba(180, 210, 255, 0.3); }
+        .category-zone[data-zone="quellen"] h3   { color: rgba(180, 210, 255, 0.7); }
+        .category-zone[data-zone="effekte"]      { border-color: rgba(255, 210, 160, 0.3); }
+        .category-zone[data-zone="effekte"] h3   { color: rgba(255, 210, 160, 0.7); }
+        .category-zone[data-zone="bekraeftigung"]{ border-color: rgba(200, 255, 190, 0.3); }
+        .category-zone[data-zone="bekraeftigung"] h3 { color: rgba(200, 255, 190, 0.7); }
+
+        .category-zone[data-zone="quellen"]:hover      { border-color: rgba(180, 210, 255, 0.65); background: rgba(180,210,255,0.04); }
+        .category-zone[data-zone="effekte"]:hover      { border-color: rgba(255, 210, 160, 0.65); background: rgba(255,210,160,0.04); }
+        .category-zone[data-zone="bekraeftigung"]:hover{ border-color: rgba(200, 255, 190, 0.65); background: rgba(200,255,190,0.04); }
+
+        .sort-card {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.88);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 0.92em;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.18s;
+            user-select: none;
+        }
+
+        .sort-card:hover {
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .sort-card.selected {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Cards in zones get tinted border matching zone color */
+        .category-zone[data-zone="quellen"]       .sort-card { border-color: rgba(180, 210, 255, 0.45); color: rgba(200, 225, 255, 0.9); }
+        .category-zone[data-zone="effekte"]       .sort-card { border-color: rgba(255, 210, 160, 0.45); color: rgba(255, 225, 190, 0.9); }
+        .category-zone[data-zone="bekraeftigung"] .sort-card { border-color: rgba(200, 255, 190, 0.45); color: rgba(215, 255, 205, 0.9); }
+
+        .card-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 60px;
+            padding: 14px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            margin-bottom: 22px;
+        }
+
+        .card-pool-label {
+            width: 100%;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .verify-sort-btn {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: white;
+            padding: 12px 30px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .verify-sort-btn:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .verify-sort-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        #puzzle-wrapper { opacity: 0; }
+
+        @media (max-width: 1000px) {
+            .text-section { width: 92%; margin-left: auto; }
+            .category-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <div class="text-content">
+                <p>
+                    Neun Karteikarten liegen auf dem Tisch, wild durcheinandergeworfen.
+                    Jede trägt einen Begriff aus Banduras Theorie — doch keiner ist seinem
+                    Rahmen zugeordnet.
+                </p>
+
+                <p>
+                    Drei Rahmen warten an der Wand: „Quellen der Selbstwirksamkeit",
+                    „Effekte des Modelllernens", „Arten der Bekräftigung."
+                    Ordnet jeden Begriff seinem Rahmen zu — erst dann öffnet sich das Tor.
+                </p>
+            </div>
+
+            <div id="puzzle-wrapper">
+                <div class="sort-hint">Wählt eine Karte aus und klickt auf den zugehörigen Rahmen. Klickt eine platzierte Karte erneut an, um sie zurückzulegen.</div>
+
+                <!-- Card Pool -->
+                <div class="card-pool" id="card-pool" onclick="handlePoolClick()">
+                    <div class="card-pool-label">Verfügbare Begriffe</div>
+                    <div class="sort-card" id="c-verbal"          onclick="handleCardClick(this, event)">Ermutigung durch andere Personen</div>
+                    <div class="sort-card" id="c-hemmend"         onclick="handleCardClick(this, event)">Beobachtetes Scheitern unterdrückt eigenes Verhalten</div>
+                    <div class="sort-card" id="c-extern"          onclick="handleCardClick(this, event)">Lob oder Belohnung von außen</div>
+                    <div class="sort-card" id="c-erfolg"          onclick="handleCardClick(this, event)">Eigene Erfolge und Misserfolge</div>
+                    <div class="sort-card" id="c-ausloesend"      onclick="handleCardClick(this, event)">Modell löst beim Beobachter ähnliches Verhalten aus</div>
+                    <div class="sort-card" id="c-selbstbek"       onclick="handleCardClick(this, event)">Person bewertet und belohnt sich selbst</div>
+                    <div class="sort-card" id="c-physio"          onclick="handleCardClick(this, event)">Körperliche und emotionale Signale</div>
+                    <div class="sort-card" id="c-enthemmend"      onclick="handleCardClick(this, event)">Folgenloser Regelverstoß des Modells ermöglicht eigenes Verhalten</div>
+                    <div class="sort-card" id="c-stellvertr"      onclick="handleCardClick(this, event)">Modell wird für sein Verhalten belohnt</div>
+                </div>
+
+                <!-- 3 Category Zones -->
+                <div class="category-grid">
+                    <div class="category-zone" data-zone="quellen" onclick="handleZoneClick(this)">
+                        <h3>Quellen der Selbstwirksamkeit</h3>
+                    </div>
+                    <div class="category-zone" data-zone="effekte" onclick="handleZoneClick(this)">
+                        <h3>Effekte des Modelllernens</h3>
+                    </div>
+                    <div class="category-zone" data-zone="bekraeftigung" onclick="handleZoneClick(this)">
+                        <h3>Arten der Bekräftigung</h3>
+                    </div>
+                </div>
+
+                <button class="btn verify-sort-btn" id="verify-btn" onclick="verifySorting()" disabled>
+                    Rahmen bestätigen
+                </button>
+
+                <div id="sort-message" class="code-message"></div>
+            </div>
+
+            <div class="button-container">
+                <a href="raum6.html" class="btn btn-start">Zurück</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        const CORRECT_ZONES = {
+            'c-erfolg':     'quellen',
+            'c-verbal':     'quellen',
+            'c-physio':     'quellen',
+            'c-hemmend':    'effekte',
+            'c-enthemmend': 'effekte',
+            'c-ausloesend': 'effekte',
+            'c-extern':     'bekraeftigung',
+            'c-stellvertr': 'bekraeftigung',
+            'c-selbstbek':  'bekraeftigung'
+        };
+
+        let selectedCard = null;
+
+        function handleCardClick(card, event) {
+            event.stopPropagation();
+            const inPool = card.parentElement.id === 'card-pool';
+
+            if (inPool) {
+                if (selectedCard === card) {
+                    card.classList.remove('selected');
+                    selectedCard = null;
+                } else {
+                    if (selectedCard) selectedCard.classList.remove('selected');
+                    selectedCard = card;
+                    card.classList.add('selected');
+                }
+            } else {
+                // In a zone → return to pool
+                const pool = document.getElementById('card-pool');
+                pool.appendChild(card);
+                if (selectedCard === card) {
+                    card.classList.remove('selected');
+                    selectedCard = null;
+                }
+                updateVerifyBtn();
+            }
+        }
+
+        function handleZoneClick(zone) {
+            if (!selectedCard) return;
+            if (selectedCard.parentElement.id === 'card-pool') {
+                zone.appendChild(selectedCard);
+                selectedCard.classList.remove('selected');
+                selectedCard = null;
+                updateVerifyBtn();
+            }
+        }
+
+        function handlePoolClick() {
+            if (selectedCard && selectedCard.parentElement.id === 'card-pool') {
+                selectedCard.classList.remove('selected');
+                selectedCard = null;
+            }
+        }
+
+        function updateVerifyBtn() {
+            const poolCards = document.querySelectorAll('#card-pool .sort-card');
+            document.getElementById('verify-btn').disabled = poolCards.length > 0;
+        }
+
+        function triggerDeathSequence() {
+            const deathMessages = [
+                'Der Keller stürzt über euch zusammen!',
+                'Die Karteikarten fangen Feuer!',
+                'Eine Flutwelle aus dem Untergeschoss!',
+                'Eine unsichtbare Kraft schleudert euch hinweg!',
+                'Der Keller bewacht sein letztes Geheimnis...'
+            ];
+            const msg = deathMessages[Math.floor(Math.random() * deathMessages.length)];
+
+            document.body.classList.add('death-sequence');
+            const fallingObj = document.createElement('div');
+            fallingObj.className = 'falling-object';
+            document.body.appendChild(fallingObj);
+
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.className = 'death-overlay show';
+                overlay.innerHTML = `<div class="death-message">${msg}<br><br>Ihr seid gestorben...</div>`;
+                document.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    Game.resetGame();
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => { window.location.replace('index.html'); }, 800);
+                }, 3000);
+            }, 600);
+        }
+
+        function verifySorting() {
+            let allCorrect = true;
+
+            Object.entries(CORRECT_ZONES).forEach(function ([cardId, correctZone]) {
+                const card = document.getElementById(cardId);
+                if (!card || !card.parentElement ||
+                    card.parentElement.dataset.zone !== correctZone) {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                document.body.classList.add('fade-out');
+                const textSection = document.querySelector('.text-section');
+                if (textSection) textSection.classList.add('fade-out');
+                setTimeout(() => {
+                    window.location.href = 'raetsel6_result.html?success=true';
+                }, 800);
+            } else {
+                const msg = document.getElementById('sort-message');
+                msg.textContent = 'Die Rahmen passen nicht... der Keller gibt euch keine zweite Chance.';
+                msg.classList.add('show', 'error');
+                document.getElementById('verify-btn').disabled = true;
+                setTimeout(() => { triggerDeathSequence(); }, 1000);
+            }
+        }
+    </script>
+    <script>
+    (function () {
+        var S = 18, P = 300, D = 600;
+
+        function type(el, cb) {
+            var t = el.textContent.trim();
+            el.style.minHeight = el.offsetHeight + 'px';
+            el.style.opacity = '1';
+            el.textContent = '';
+            var c = document.createElement('span');
+            c.className = 'tw-cursor';
+            el.appendChild(c);
+            var i = 0;
+            function tick() {
+                if (i < t.length) {
+                    el.insertBefore(document.createTextNode(t[i++]), c);
+                    setTimeout(tick, S);
+                } else {
+                    c.remove();
+                    if (cb) cb();
+                }
+            }
+            tick();
+        }
+
+        function typeAll(els, cb) {
+            var i = 0;
+            (function next() {
+                if (i < els.length) {
+                    type(els[i++], function () { setTimeout(next, P); });
+                } else {
+                    if (cb) cb();
+                }
+            })();
+        }
+
+        function show(el) {
+            if (!el) return;
+            el.style.transition = 'opacity .5s';
+            el.style.opacity = '1';
+            el.style.pointerEvents = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            Game.guardPage();
+            var puzzle = document.getElementById('puzzle-wrapper');
+            var btn    = document.querySelector('.button-container');
+            [puzzle, btn].forEach(function (el) {
+                if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+            });
+
+            var ps = Array.from(document.querySelectorAll('.text-content > p'));
+            setTimeout(function () {
+                typeAll(ps, function () { show(puzzle); show(btn); });
+            }, D);
+        });
+    })();
+    </script>
+    <script src="audio.js"></script>
+</body>
+</html>
